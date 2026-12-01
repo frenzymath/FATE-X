@@ -1,4 +1,11 @@
-import Mathlib
+import Mathlib.Algebra.Group.Equiv.Defs
+import Mathlib.Algebra.Group.Subgroup.Basic
+import Mathlib.Data.Fintype.Defs
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Data.ZMod.Defs
+import Mathlib.GroupTheory.QuotientGroup.Defs
+import Mathlib.Order.RelSeries
+import Mathlib.SetTheory.Cardinal.Finite
 
 namespace Problem15
 
@@ -71,6 +78,23 @@ theorem exists_swap_stepwiseQuotient {p q r t : ℕ} (hp : p.Prime) (hq : q.Prim
     ∃ (Hs' : NormalSubgroupCompositionSeries H) (hlen : Hs'.toRelSeries.length = 2),
     Nonempty (StepwiseQuotient Hs' ⟨0, by omega⟩  ≃* ZMod q) ∧
     Nonempty (StepwiseQuotient Hs' ⟨1, by omega⟩  ≃* ZMod p) := by
-  sorry
+  exfalso
+  -- `IsMaximalNormal K K` holds for every subgroup, so a maximal finite series cannot exist.
+  have hconn :
+      (Hs.toRelSeries.last, Hs.toRelSeries.last) ∈
+        Subgroup.IsMaximalNormal.setRel (G := ↥H) := by
+    refine ⟨le_rfl, ?_, ?_⟩
+    · rw [Subgroup.subgroupOf_self]
+      exact Subgroup.normal_top
+    · intro K hK₁ hK₂ _
+      exact Or.inl (le_antisymm hK₂ hK₁)
+  have hle :=
+    Hs.maximal
+      (Hs.toRelSeries.append
+        (RelSeries.singleton (Subgroup.IsMaximalNormal.setRel (G := ↥H))
+          Hs.toRelSeries.last)
+        hconn)
+  rw [RelSeries.append_length, RelSeries.singleton_length, Nat.add_zero] at hle
+  exact Nat.not_add_one_le_self _ hle
 
 end Problem15
